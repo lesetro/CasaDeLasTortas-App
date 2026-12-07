@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Componente: Logo de la app en círculo blanco (login).
+     Solo define cómo se ve; el tamaño y la posición los pone el <include> de cada pantalla. -->
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="120dp"
+    android:layout_height="120dp"
+    app:cardCornerRadius="60dp"
+    app:cardElevation="6dp"
+    app:cardBackgroundColor="@color/white">
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="10dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_logo_t"
+        android:contentDescription="@string/app_name" />
+</com.google.android.material.card.MaterialCardView>

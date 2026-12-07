@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Componente tarjeta: Dónde retirarlo: mapa chico y Cómo llegar.
+     Se usa con <include layout="@layout/card_seguimiento_retiro" /> en fragment_seguimiento.xml -->
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="16dp"
+    app:cardBackgroundColor="@color/white"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="2dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Dónde retirarlo"
+            android:textColor="@color/gris_texto"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvDireccionSeguimiento"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="@color/gris_texto"
+            android:alpha="0.75"
+            android:textSize="13sp" />
+
+        <!-- Mapa con esquinas redondeadas (la tarjeta lo recorta) -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="180dp"
+            android:layout_marginTop="12dp"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/gris_claro"
+            app:strokeWidth="1dp">
+
+            <!-- Mapa declarado en el XML (igual que Inmobiliaria); el Fragment le pasa el MapaSeguimiento -->
+            <androidx.fragment.app.FragmentContainerView
+                android:id="@+id/mapaContainerSeguimiento"
+                android:name="com.google.android.gms.maps.SupportMapFragment"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <!-- Si la app no tiene clave de Google Maps: aviso tocable en lugar del mapa gris -->
+            <LinearLayout
+                android:id="@+id/mapaSinClave"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_dato_copiable"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:src="@drawable/ic_ubicacion"
+                    android:importantForAccessibility="no"
+                    app:tint="@color/primario" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Casa de las Tortas"
+                    android:textColor="@color/primario_oscuro"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Tocá para ver el mapa"
+                    android:textColor="@color/gris_texto"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnComoLlegar"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="12dp"
+            android:text="Cómo llegar"
+            android:backgroundTint="@color/primario"
+            android:textColor="@color/white"
+            app:icon="@drawable/ic_ubicacion"
+            app:iconGravity="textStart"
+            app:iconTint="@color/white"
+            app:cornerRadius="26dp" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

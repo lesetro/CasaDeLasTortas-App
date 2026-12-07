@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Componente: Sobre de reclamos en círculo blanco con borde.
+     Solo define cómo se ve; el tamaño y la posición los pone el <include> de cada pantalla. -->
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="84dp"
+    android:layout_height="84dp"
+    app:cardCornerRadius="42dp"
+    app:cardElevation="6dp"
+    app:cardBackgroundColor="@color/white"
+    app:strokeColor="@color/white"
+    app:strokeWidth="3dp">
+
+    <ImageView
+        android:id="@+id/ivSobre"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="12dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/sobre_email"
+        android:contentDescription="Reclamos" />
+</com.google.android.material.card.MaterialCardView>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Paleta CasaDeLasTortas — naranja/ámbar, igual a la web.
+         (Los nombres dicen "rosa" por historia; los valores ahora son naranjas
+          para no tener que tocar todos los layouts que referencian @color/...) -->
+    <color name="primario">#FB8C00</color>
+    <color name="primario_oscuro">#F57C00</color>
+    <color name="primario_claro">#FFB74D</color>
+    <color name="ambar">#FFA000</color>
+    <!-- Texto oscuro (menú lateral, botones redondos blancos) -->
+    <color name="texto_oscuro">#2B2B2B</color>
+    <color name="fondo_rosa">#FFF8F0</color>
+    <color name="rosa_input">#FFF1E0</color>
+    <color name="gris_texto">#333333</color>
+    <color name="gris_claro">#EEEEEE</color>
+    <color name="verde_disponible">#4CAF50</color>
+    <color name="rojo_error">#D32F2F</color>
+    <color name="amarillo_pendiente">#FFC107</color>
+    <color name="teal_header">#00897B</color>
+
+    <!-- Gama (degradado) rosa → naranja, estilo onboarding -->
+    <color name="gama_rosa">#F0356E</color>
+    <color name="gama_rosa_medio">#F4476A</color>
+    <color name="gama_naranja">#FF8A3D</color>
+    <!-- Menú lateral: crema del fondo con dibujos (fondo_menu) -->
+    <color name="menu_fondo_crema">#FCE9D8</color>
+</resources>

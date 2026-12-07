@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Seguimiento del pedido: tarjeta naranja con orden/estado/total, y tarjetas blancas para
+     el estado (línea de tiempo), los productos y el lugar de retiro (mapa). -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="@color/fondo_rosa">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- ── Resumen: orden, estado, entrega y total ── -->
+        <include
+            android:id="@+id/cardResumen"
+            layout="@layout/card_seguimiento_resumen" />
+
+        <!-- ── Estado del pedido (línea de tiempo, se arma por código) ── -->
+        <include
+            android:id="@+id/cardEstado"
+            layout="@layout/card_seguimiento_estado" />
+
+        <!-- ── Productos (y reembolsos, si hubo) ── -->
+        <include
+            android:id="@+id/cardProductos"
+            layout="@layout/card_seguimiento_productos" />
+
+        <!-- ── Dónde retirarlo: mapa chico + cómo llegar ── -->
+        <include
+            android:id="@+id/cardRetiro"
+            layout="@layout/card_seguimiento_retiro" />
+
+        <ProgressBar
+            android:id="@+id/progressBar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp"
+            android:visibility="gone" />
+
+        <!-- ── Acciones según el estado ── -->
+        <Button
+            android:id="@+id/btnPagarAhora"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="16dp"
+            android:text="Pagar ahora"
+            android:textColor="@color/white"
+            android:textStyle="bold"
+            android:background="@drawable/bg_boton_gama"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/btnConfirmarRecepcion"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="16dp"
+            android:text="Confirmar retiro"
+            android:textColor="@color/white"
+            android:textStyle="bold"
+            android:background="@drawable/bg_boton_gama"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCancelarPedido"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="10dp"
+            android:text="Cancelar pedido"
+            android:textColor="@color/rojo_error"
+            android:visibility="gone"
+            app:cornerRadius="26dp"
+            app:strokeColor="@color/rojo_error" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAbrirReclamo"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="8dp"
+            android:text="Abrir reclamo"
+            android:textColor="@color/primario"
+            android:visibility="gone"
+            app:cornerRadius="26dp"
+            app:strokeColor="@color/primario" />
+
+    </LinearLayout>
+</ScrollView>

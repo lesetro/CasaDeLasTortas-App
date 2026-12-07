@@ -1,0 +1,95 @@
+<resources>
+    <string name="app_name">Casa de las Tortas</string>
+    <!-- Nombre corto que se muestra DEBAJO del ícono al instalar la app -->
+    <string name="launcher_name">CDLT</string>
+    <string name="navigation_drawer_open">Abrir menú</string>
+    <string name="navigation_drawer_close">Cerrar menú</string>
+    <string name="nav_header_title">Casa de las Tortas</string>
+    <string name="nav_header_desc">Encabezado de navegación</string>
+
+    <!-- Navegación -->
+    <string name="nav_catalogo">Catálogo</string>
+    <string name="nav_carrito">Carrito</string>
+    <string name="nav_perfil">Perfil</string>
+    <string name="nav_comprobantes">Mis Comprobantes</string>
+
+    <!-- Navegación común -->
+    <string name="nav_cambiar_password">Cambiar contraseña</string>
+    <string name="nav_logout">Cerrar sesión</string>
+
+    <!-- Login -->
+    <string name="email">Email</string>
+    <string name="password">Contraseña</string>
+    <string name="login">INGRESAR</string>
+    <string name="registrarse">REGISTRARSE</string>
+
+    <!-- Perfil -->
+    <string name="nombre">Nombre</string>
+    <string name="nombre_apellido">Nombre y apellido</string>
+    <string name="ingresar_con_huella">INGRESAR CON HUELLA</string>
+    <string name="continuar_con_google">CONTINUAR CON GOOGLE</string>
+    <string name="apellido">Apellido</string>
+    <string name="telefono">Teléfono</string>
+    <string name="e_mail">E-mail</string>
+    <string name="guardar">GUARDAR</string>
+    <string name="editar">EDITAR</string>
+    <string name="cambiar_contrasena">CAMBIAR CONTRASEÑA</string>
+    <string name="nueva_contrasena">Nueva contraseña</string>
+    <string name="contrasena_actual">Contraseña actual</string>
+    <string name="rol">Rol</string>
+
+    <!-- Catálogo -->
+    <string name="buscar">Buscar tortas…</string>
+    <string name="todas">Todas</string>
+    <string name="agregar_al_carrito">AGREGAR AL CARRITO</string>
+
+    <!-- Torta -->
+    <string name="precio">Precio</string>
+    <string name="categoria">Categoría</string>
+    <string name="descripcion">Descripción</string>
+    <string name="disponible">Disponible</string>
+    <string name="no_disponible">No disponible</string>
+    <string name="nueva_torta">Nueva torta</string>
+
+    <!-- Carrito -->
+    <string name="mi_carrito">Mi carrito</string>
+    <string name="vaciar_carrito">VACIAR CARRITO</string>
+    <string name="confirmar_pedido">CONFIRMAR PEDIDO</string>
+    <string name="carrito_vacio">El carrito está vacío</string>
+    <string name="subtotal">Subtotal</string>
+    <string name="total">Total</string>
+
+    <!-- Checkout / Pago -->
+    <string name="subir_comprobante">SUBIR COMPROBANTE</string>
+    <string name="comprobante">Comprobante</string>
+    <string name="mis_comprobantes">Mis comprobantes</string>
+    <string name="estado">Estado</string>
+    <string name="fecha">Fecha</string>
+    <string name="monto">Monto</string>
+
+    <!-- Checkout / Detalle -->
+    <string name="datos_pago">Datos de pago</string>
+    <string name="foto_torta">Foto de la torta</string>
+
+    <!-- Menú -->
+    <string name="menu_settings">Configuración</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_siguiente">Siguiente</string>
+    <string name="onboarding_comenzar">Comenzar</string>
+
+    <!-- Genérico -->
+    <string name="hello_blank_fragment">Hola mundo</string>
+    <string name="cargando">Cargando…</string>
+    <string name="sin_datos">Sin datos disponibles</string>
+
+    <!-- Categorías -->
+    <string-array name="categorias_torta">
+        <item>Todas</item>
+        <item>Cumpleaños</item>
+        <item>Casamiento</item>
+        <item>Bautismo</item>
+        <item>Infantil</item>
+        <item>Personalizada</item>
+    </string-array>
+</resources>

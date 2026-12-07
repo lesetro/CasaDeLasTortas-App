@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Buscador del catálogo (panel que sube desde abajo).
+     Fondo: la misma imagen del menú lateral, con las esquinas de arriba redondeadas.
+     Encima: encabezado con ícono y una tarjeta blanca con sombra que tiene los campos. -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <!-- Imagen de fondo (la del menú lateral): toma el alto del contenido (0dp + restricciones),
+             se recorta con centerCrop y redondea sus esquinas de arriba (ShapeableImageView) -->
+        <com.google.android.material.imageview.ShapeableImageView
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:scaleType="centerCrop"
+            android:src="@drawable/fondo_menu"
+            app:shapeAppearanceOverlay="@style/FormaBuscadorArriba"
+            android:importantForAccessibility="no"
+            app:layout_constraintTop_toTopOf="@id/contenidoBuscador"
+            app:layout_constraintBottom_toBottomOf="@id/contenidoBuscador"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <LinearLayout
+            android:id="@+id/contenidoBuscador"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            app:layout_constraintTop_toTopOf="parent"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="24dp">
+
+            <!-- Barrita para arrastrar -->
+            <View
+                android:layout_width="44dp"
+                android:layout_height="5dp"
+                android:layout_gravity="center_horizontal"
+                android:background="@drawable/bg_chip_cambiar"
+                android:alpha="0.35" />
+
+            <!-- Encabezado: ícono en círculo blanco + título -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <include
+                    android:id="@+id/cardIconoBuscar"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    layout="@layout/circulo_icono_buscar" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="14dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Buscar tortas"
+                        android:textColor="@color/texto_oscuro"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Encontrá tu torta ideal por nombre o precio"
+                        android:textColor="@color/texto_oscuro"
+                        android:alpha="0.7"
+                        android:textSize="13sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Tarjeta blanca con sombra con los filtros -->
+            <include
+                android:id="@+id/cardFiltros"
+                layout="@layout/card_buscador_filtros" />
+
+            <!-- Botones -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnLimpiarSheet"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="54dp"
+                    android:layout_weight="1"
+                    android:text="Limpiar"
+                    android:textColor="@color/primario_oscuro"
+                    app:backgroundTint="@color/white"
+                    app:cornerRadius="27dp"
+                    app:strokeColor="@color/primario"
+                    app:strokeWidth="1.5dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnFiltrarSheet"
+                    android:layout_width="0dp"
+                    android:layout_height="54dp"
+                    android:layout_weight="1.4"
+                    android:layout_marginStart="10dp"
+                    android:elevation="6dp"
+                    android:text="Buscar"
+                    android:textColor="@color/white"
+                    app:backgroundTint="@color/primario"
+                    app:cornerRadius="27dp"
+                    app:icon="@android:drawable/ic_menu_search"
+                    app:iconGravity="textStart"
+                    app:iconTint="@color/white" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>

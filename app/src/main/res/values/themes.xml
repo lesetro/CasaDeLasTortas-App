@@ -1,0 +1,64 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.CasaTortas" parent="Theme.MaterialComponents.Light.DarkActionBar">
+        <item name="colorPrimary">@color/primario</item>
+        <item name="colorPrimaryVariant">@color/primario_oscuro</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/primario_claro</item>
+        <item name="colorSecondaryVariant">@color/primario_oscuro</item>
+        <item name="colorOnSecondary">@color/black</item>
+        <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
+        <item name="android:windowBackground">@color/fondo_rosa</item>
+    </style>
+
+    <style name="Theme.CasaTortas.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
+    <style name="Theme.CasaTortas.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
+
+    <style name="Theme.CasaTortas.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
+
+    <!-- Menú lateral: texto de las opciones (el color lo da itemTextColor) -->
+    <style name="TextoMenuLateral" parent="TextAppearance.MaterialComponents.Subtitle1">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Menú lateral: forma redondeada de cada opción (fondo de la seleccionada) -->
+    <style name="FormaItemMenuLateral" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">24dp</item>
+    </style>
+
+    <!-- Buscador (bottom sheet): solo las esquinas de ARRIBA redondeadas -->
+    <style name="FormaBuscadorArriba" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">28dp</item>
+        <item name="cornerSizeTopRight">28dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
+
+    <!-- Buscador: campos de texto con fondo blanco y esquinas redondeadas -->
+    <style name="CampoBuscador" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundColor">@color/white</item>
+        <item name="boxStrokeColor">@color/primario</item>
+        <item name="boxCornerRadiusTopStart">14dp</item>
+        <item name="boxCornerRadiusTopEnd">14dp</item>
+        <item name="boxCornerRadiusBottomStart">14dp</item>
+        <item name="boxCornerRadiusBottomEnd">14dp</item>
+        <item name="hintTextColor">@color/primario_oscuro</item>
+        <item name="startIconTint">@color/primario</item>
+    </style>
+
+    <!-- Buscador: chips de rango de precio rápido -->
+    <style name="ChipPrecio" parent="Widget.MaterialComponents.Chip.Choice">
+        <item name="chipBackgroundColor">@color/chip_precio_fondo</item>
+        <item name="chipStrokeColor">@color/primario_claro</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="android:textColor">@color/chip_precio_texto</item>
+        <item name="android:textStyle">bold</item>
+        <item name="checkedIconVisible">false</item>
+    </style>
+</resources>

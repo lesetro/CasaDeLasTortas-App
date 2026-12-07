@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fondo del menú lateral: imagen fondo_menu (dibujos de dulces en naranja pastel)
+     estirada al tamaño del menú, sobre un color crema por si la imagen no llega a cubrir. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <color android:color="@color/menu_fondo_crema" />
+    </item>
+    <item>
+        <bitmap
+            android:src="@drawable/fondo_menu"
+            android:gravity="fill" />
+    </item>
+</layer-list>

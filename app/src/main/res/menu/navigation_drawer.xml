@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:showIn="navigation_view">
+
+    <group android:checkableBehavior="single">
+        <item
+            android:id="@+id/nav_catalogo"
+            android:icon="@drawable/cdlt_m_catalogo"
+            android:title="@string/nav_catalogo" />
+        <item
+            android:id="@+id/nav_mis_compras"
+            android:icon="@drawable/cdlt_m_compras"
+            android:title="Mis Compras" />
+        <item
+            android:id="@+id/nav_mis_comprobantes"
+            android:icon="@drawable/cdlt_m_comprobantes"
+            android:title="@string/nav_comprobantes" />
+        <item
+            android:id="@+id/nav_reclamo"
+            android:icon="@drawable/cdlt_m_reclamos"
+            android:title="Reclamos" />
+        <item
+            android:id="@+id/nav_perfil"
+            android:icon="@drawable/cdlt_m_perfil"
+            android:title="@string/nav_perfil" />
+        <item
+            android:id="@+id/nav_logout"
+            android:icon="@drawable/cdlt_m_salir"
+            android:title="@string/nav_logout" />
+    </group>
+
+</menu>

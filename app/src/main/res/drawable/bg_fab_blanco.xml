@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Botón redondo blanco (buscar / carrito) con ícono negro.
+     Borde gris para que se distinga sobre las tarjetas; al tocarlo se oscurece levemente
+     (ripple + fondo gris claro mientras está presionado). -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#33000000">
+    <item>
+        <selector>
+            <item android:state_pressed="true">
+                <shape android:shape="oval">
+                    <solid android:color="#EDEDED" />
+                    <stroke
+                        android:width="2dp"
+                        android:color="#66000000" />
+                </shape>
+            </item>
+            <item>
+                <shape android:shape="oval">
+                    <solid android:color="@color/white" />
+                    <stroke
+                        android:width="2dp"
+                        android:color="#40000000" />
+                </shape>
+            </item>
+        </selector>
+    </item>
+</ripple>
