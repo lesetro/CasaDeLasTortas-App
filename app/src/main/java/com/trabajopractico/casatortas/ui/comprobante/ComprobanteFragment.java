@@ -62,9 +62,8 @@ public class ComprobanteFragment extends Fragment {
         mViewModel.getVisibilidadPlaceholder().observe(getViewLifecycleOwner(),
                 visibilidad -> binding.cardSubir.placeholderComprobante.setVisibility(visibilidad));
 
-        mViewModel.getMensaje().observe(getViewLifecycleOwner(), msg -> {
-            if (msg != null) Toast.makeText(getContext(), msg, Toast.LENGTH_LONG).show();
-        });
+        mViewModel.getMensaje().observe(getViewLifecycleOwner(),
+                msg -> Toast.makeText(getContext(), msg, Toast.LENGTH_LONG).show());
 
         mViewModel.getBotonHabilitado().observe(getViewLifecycleOwner(),
                 habilitado -> binding.btnSubirComprobante.setEnabled(habilitado));
@@ -73,9 +72,7 @@ public class ComprobanteFragment extends Fragment {
         mViewModel.getIntentMercadoPago().observe(getViewLifecycleOwner(), new Observer<Intent>() {
             @Override
             public void onChanged(Intent intentMp) {
-                if (intentMp == null) return;
                 startActivity(intentMp);
-                mViewModel.consumirMercadoPago();
             }
         });
 
@@ -83,9 +80,7 @@ public class ComprobanteFragment extends Fragment {
         mViewModel.getSubidoExitoso().observe(getViewLifecycleOwner(), new Observer<Boolean>() {
             @Override
             public void onChanged(Boolean ok) {
-                if (ok == null) return;
                 Navigation.findNavController(requireView()).navigate(R.id.action_comprobante_to_misCompras);
-                mViewModel.consumirSubidoExitoso();
             }
         });
 

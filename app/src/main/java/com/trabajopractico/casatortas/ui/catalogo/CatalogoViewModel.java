@@ -12,6 +12,8 @@ import androidx.lifecycle.MutableLiveData;
 import com.trabajopractico.casatortas.modelo.AgregarItemRequest;
 import com.trabajopractico.casatortas.modelo.Torta;
 import com.trabajopractico.casatortas.request.ApiClient;
+import com.trabajopractico.casatortas.ui.util.DetectorSacudida;
+import com.trabajopractico.casatortas.ui.util.Evento;
 
 import java.util.List;
 
@@ -48,12 +50,8 @@ public class CatalogoViewModel extends AndroidViewModel {
 
     // true = el filtro se aplicó y el panel se puede cerrar (evento)
     public LiveData<Boolean> getCerrarBuscador() {
-        if (cerrarBuscador == null) cerrarBuscador = new MutableLiveData<>();
+        if (cerrarBuscador == null) cerrarBuscador = new Evento<>();
         return cerrarBuscador;
-    }
-
-    public void consumirCerrarBuscador() {
-        cerrarBuscador.setValue(null);
     }
 
     // El usuario eligió un nivel de precio: se completa mínimo y máximo con su rango
@@ -92,8 +90,15 @@ public class CatalogoViewModel extends AndroidViewModel {
         obtenerListaTortas();
     }
 
+    // ── Sacudida del celular ── la vista pasa los valores del acelerómetro y el VM decide
+    private final DetectorSacudida detectorSacudida = new DetectorSacudida();
+
+    public void alMoverse(float x, float y, float z) {
+        if (detectorSacudida.esSacudida(x, y, z)) refrescarPorSacudida();
+    }
+
     // Sacudir el celular: recarga el catálogo y avisa
-    public void refrescarPorSacudida() {
+    private void refrescarPorSacudida() {
         obtenerListaTortas();
         mensajeMutable.setValue("Catálogo actualizado");
     }
@@ -107,7 +112,7 @@ public class CatalogoViewModel extends AndroidViewModel {
 
     public LiveData<String> getMensaje() {
         if (mensajeMutable == null) {
-            mensajeMutable = new MutableLiveData<>();
+            mensajeMutable = new Evento<>();
         }
         return mensajeMutable;
     }

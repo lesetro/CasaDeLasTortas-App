@@ -13,6 +13,7 @@ import com.trabajopractico.casatortas.modelo.ActualizarItemRequest;
 import com.trabajopractico.casatortas.modelo.ItemCarrito;
 import com.trabajopractico.casatortas.modelo.QuitarItemRequest;
 import com.trabajopractico.casatortas.request.ApiClient;
+import com.trabajopractico.casatortas.ui.util.Evento;
 
 import java.text.NumberFormat;
 import java.util.List;
@@ -44,7 +45,7 @@ public class CarritoViewModel extends AndroidViewModel {
     }
 
     public LiveData<String> getMensaje() {
-        if (mensajeMutable == null) mensajeMutable = new MutableLiveData<>();
+        if (mensajeMutable == null) mensajeMutable = new Evento<>();
         return mensajeMutable;
     }
 

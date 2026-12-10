@@ -27,6 +27,7 @@ import com.trabajopractico.casatortas.modelo.AgregarItemRequest;
 import com.trabajopractico.casatortas.modelo.ImagenTorta;
 import com.trabajopractico.casatortas.modelo.Torta;
 import com.trabajopractico.casatortas.request.ApiClient;
+import com.trabajopractico.casatortas.ui.util.Evento;
 
 import java.text.NumberFormat;
 import java.util.List;
@@ -150,14 +151,14 @@ public class DetalleTortaViewModel extends AndroidViewModel {
         return mapaActual;
     }
 
-    // Intent listo para abrir Google Maps (evento: se limpia con consumirComoLlegar)
+    // Intent listo para abrir Google Maps (evento: se entrega una sola vez)
     public LiveData<Intent> getIntentComoLlegar() {
-        if (intentComoLlegar == null) intentComoLlegar = new MutableLiveData<>();
+        if (intentComoLlegar == null) intentComoLlegar = new Evento<>();
         return intentComoLlegar;
     }
 
     public LiveData<String> getMensaje() {
-        if (mensajeMutable == null) mensajeMutable = new MutableLiveData<>();
+        if (mensajeMutable == null) mensajeMutable = new Evento<>();
         return mensajeMutable;
     }
 
@@ -245,11 +246,6 @@ public class DetalleTortaViewModel extends AndroidViewModel {
             intentComoLlegar.setValue(new Intent(Intent.ACTION_VIEW,
                     Uri.parse("https://www.google.com/maps/search/?api=1&query=" + Uri.encode(dir))));
         }
-    }
-
-    // Se llama después de abrir Maps, para que al volver no se abra de nuevo
-    public void consumirComoLlegar() {
-        intentComoLlegar.setValue(null);
     }
 
     // ── Carrito ──

@@ -51,13 +51,11 @@ public class PerfilFragment extends Fragment {
         mViewModel.getUsuario().observe(getViewLifecycleOwner(), new Observer<User>() {
             @Override
             public void onChanged(User user) {
-                if (user != null) {
-                    binding.tvNombrePerfil.setText(user.getNombre());
-                    binding.etNombre.setText(user.getNombre());
-                    binding.etEmail.setText(user.getEmail());
-                    binding.etDni.setText(user.getDni());
-                    binding.tvRol.setText(user.getRol());
-                }
+                binding.tvNombrePerfil.setText(user.getNombre());
+                binding.etNombre.setText(user.getNombre());
+                binding.etEmail.setText(user.getEmail());
+                binding.etDni.setText(user.getDni());
+                binding.tvRol.setText(user.getRol());
             }
         });
 
@@ -74,17 +72,14 @@ public class PerfilFragment extends Fragment {
         mViewModel.getComprador().observe(getViewLifecycleOwner(), new Observer<CompradorPerfil>() {
             @Override
             public void onChanged(CompradorPerfil c) {
-                if (c != null) {
-                    binding.etTelefono.setText(c.getTelefono());
-                    binding.etDireccion.setText(c.getDireccion());
-                    binding.etCiudad.setText(c.getCiudad());
-                }
+                binding.etTelefono.setText(c.getTelefono());
+                binding.etDireccion.setText(c.getDireccion());
+                binding.etCiudad.setText(c.getCiudad());
             }
         });
 
-        mViewModel.getMensaje().observe(getViewLifecycleOwner(), msg -> {
-            if (msg != null) Toast.makeText(getContext(), msg, Toast.LENGTH_LONG).show();
-        });
+        mViewModel.getMensaje().observe(getViewLifecycleOwner(),
+                msg -> Toast.makeText(getContext(), msg, Toast.LENGTH_LONG).show());
 
         // Botón GUARDAR: pasa lo escrito al VM (el VM valida y sube la foto si hay una pendiente)
         binding.btnGuardarPerfil.setOnClickListener(v -> mViewModel.guardarPerfil(

@@ -45,17 +45,14 @@ public class ReclamoFragment extends Fragment {
                 binding.spinnerCompras.setAdapter(new ArrayAdapter<>(requireContext(),
                         android.R.layout.simple_spinner_dropdown_item, etiquetas)));
 
-        mViewModel.getMensaje().observe(getViewLifecycleOwner(), msg -> {
-            if (msg != null) Toast.makeText(getContext(), msg, Toast.LENGTH_LONG).show();
-        });
+        mViewModel.getMensaje().observe(getViewLifecycleOwner(),
+                msg -> Toast.makeText(getContext(), msg, Toast.LENGTH_LONG).show());
         mViewModel.getBotonHabilitado().observe(getViewLifecycleOwner(), h -> binding.btnEnviarReclamo.setEnabled(h));
         mViewModel.getVisibilidadCarga().observe(getViewLifecycleOwner(), v -> binding.progressBar.setVisibility(v));
 
         // Enviado con éxito → volver
         mViewModel.getExitoso().observe(getViewLifecycleOwner(), ok -> {
-            if (ok == null) return;
             Navigation.findNavController(requireView()).popBackStack();
-            mViewModel.consumirExitoso();
         });
 
         // Botón ENVIAR: pasa las posiciones elegidas y lo escrito; el VM valida

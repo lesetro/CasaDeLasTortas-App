@@ -28,9 +28,8 @@ public class CheckoutFragment extends Fragment {
         binding = FragmentCheckoutBinding.inflate(inflater, container, false);
         mViewModel = new ViewModelProvider(this).get(CheckoutViewModel.class);
 
-        mViewModel.getMensaje().observe(getViewLifecycleOwner(), msg -> {
-            if (msg != null) Toast.makeText(getContext(), msg, Toast.LENGTH_LONG).show();
-        });
+        mViewModel.getMensaje().observe(getViewLifecycleOwner(),
+                msg -> Toast.makeText(getContext(), msg, Toast.LENGTH_LONG).show());
 
         mViewModel.getBotonHabilitado().observe(getViewLifecycleOwner(),
                 habilitado -> binding.btnConfirmar.setEnabled(habilitado));
@@ -46,12 +45,10 @@ public class CheckoutFragment extends Fragment {
         mViewModel.getVentaCreada().observe(getViewLifecycleOwner(), new Observer<Venta>() {
             @Override
             public void onChanged(Venta venta) {
-                if (venta == null) return;
                 Bundle bundle = new Bundle();
                 bundle.putSerializable("venta", venta);
                 Navigation.findNavController(requireView())
                         .navigate(R.id.action_checkout_to_comprobante, bundle);
-                mViewModel.consumirVentaCreada(); // evita rebote al volver atrás a checkout
             }
         });
 

@@ -24,6 +24,7 @@ import com.trabajopractico.casatortas.modelo.DatosPlataforma;
 import com.trabajopractico.casatortas.modelo.Venta;
 import com.trabajopractico.casatortas.request.ApiClient;
 import com.trabajopractico.casatortas.ui.local.ComprobanteStorage;
+import com.trabajopractico.casatortas.ui.util.Evento;
 
 import java.io.ByteArrayOutputStream;
 import java.io.FileNotFoundException;
@@ -70,7 +71,7 @@ public class ComprobanteViewModel extends AndroidViewModel {
     }
 
     public LiveData<String> getMensaje() {
-        if (mensajeMutable == null) mensajeMutable = new MutableLiveData<>();
+        if (mensajeMutable == null) mensajeMutable = new Evento<>();
         return mensajeMutable;
     }
 
@@ -80,7 +81,7 @@ public class ComprobanteViewModel extends AndroidViewModel {
     }
 
     public LiveData<Boolean> getSubidoExitoso() {
-        if (subidoExitoso == null) subidoExitoso = new MutableLiveData<>();
+        if (subidoExitoso == null) subidoExitoso = new Evento<>();
         return subidoExitoso;
     }
 
@@ -121,9 +122,9 @@ public class ComprobanteViewModel extends AndroidViewModel {
         return visibilidadPlaceholder;
     }
 
-    // Intent listo para abrir MercadoPago (evento: se limpia con consumirMercadoPago)
+    // Intent listo para abrir MercadoPago (evento: se entrega una sola vez)
     public LiveData<Intent> getIntentMercadoPago() {
-        if (intentMercadoPago == null) intentMercadoPago = new MutableLiveData<>();
+        if (intentMercadoPago == null) intentMercadoPago = new Evento<>();
         return intentMercadoPago;
     }
 
@@ -194,10 +195,6 @@ public class ComprobanteViewModel extends AndroidViewModel {
             mensajeMutable.setValue("No encontré la app de MercadoPago, abro el navegador");
             intentMercadoPago.setValue(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.mercadopago.com.ar/")));
         }
-    }
-
-    public void consumirMercadoPago() {
-        intentMercadoPago.setValue(null);
     }
 
     // ── Imagen del comprobante ──
@@ -295,8 +292,4 @@ public class ComprobanteViewModel extends AndroidViewModel {
         });
     }
 
-    // Se llama después de navegar a Mis Compras (evita que se repita al volver)
-    public void consumirSubidoExitoso() {
-        subidoExitoso.setValue(null);
-    }
 }

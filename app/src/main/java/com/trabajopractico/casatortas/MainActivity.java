@@ -1,10 +1,5 @@
 package com.trabajopractico.casatortas;
 
-import android.Manifest;
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
-import android.content.pm.PackageManager;
-import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
@@ -12,8 +7,6 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
-import androidx.core.app.NotificationCompat;
-import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
@@ -27,8 +20,6 @@ import com.trabajopractico.casatortas.databinding.ActivityMainBinding;
 
 public class MainActivity extends AppCompatActivity {
 
-    private static final String CANAL_ID = "tortas_canal";
-    private static final int NOTIF_ID = 1;
     private static final int CODIGO_PERMISO_NOTIF = 101;
 
     private ActivityMainBinding binding;
@@ -71,10 +62,8 @@ public class MainActivity extends AppCompatActivity {
 
         // Cabecera del menú: campos directos del usuario
         vm.getUsuario().observe(this, user -> {
-            if (user != null) {
-                tvNombre.setText(user.getNombre());
-                tvRol.setText(user.getRol());
-            }
+            tvNombre.setText(user.getNombre());
+            tvRol.setText(user.getRol());
         });
 
         // Avatar (la URL ya viene completa desde el VM; si no hay, queda el logo)
@@ -99,57 +88,16 @@ public class MainActivity extends AppCompatActivity {
             return true;
         });
 
-        vm.getMensajeNotif().observe(this, msg -> {
-            if (msg != null && !msg.isEmpty()) mostrarNotificacion(msg);
-        });
+        // El VM avisa si falta el permiso de notificaciones: la Activity solo lo pide
+        vm.getPedirPermisoNotif().observe(this, permisos ->
+                ActivityCompat.requestPermissions(this, permisos, CODIGO_PERMISO_NOTIF));
 
         vm.obtenerPerfil();
         vm.registrarTokenFcm();
 
-        crearCanalNotificacion();
-        verificarPermisoNotificacion();
+        vm.prepararNotificaciones();
     }
 
-    private void crearCanalNotificacion() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel canal = new NotificationChannel(
-                    CANAL_ID, "Notificaciones de tortas", NotificationManager.IMPORTANCE_DEFAULT);
-            canal.setDescription("Alertas de pedidos y pagos");
-            getSystemService(NotificationManager.class).createNotificationChannel(canal);
-        }
-    }
-
-    private boolean tienePermisoNotificacion() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            return ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-                    == PackageManager.PERMISSION_GRANTED;
-        }
-        return true;
-    }
-
-    private void verificarPermisoNotificacion() {
-        if (!tienePermisoNotificacion() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            ActivityCompat.requestPermissions(
-                    this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, CODIGO_PERMISO_NOTIF);
-        }
-    }
-
-    @Override
-    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
-                                           @NonNull int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-    }
-
-    public void mostrarNotificacion(String mensaje) {
-        if (!tienePermisoNotificacion()) return;
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CANAL_ID)
-                .setSmallIcon(android.R.drawable.ic_dialog_info)
-                .setContentTitle("Casa de las Tortas")
-                .setContentText(mensaje)
-                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-                .setAutoCancel(true);
-        ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(NOTIF_ID, builder.build());
-    }
 
     @Override
     public boolean onSupportNavigateUp() {

@@ -30,6 +30,7 @@ import com.trabajopractico.casatortas.modelo.Venta;
 import com.trabajopractico.casatortas.modelo.VentaDetalle;
 import com.trabajopractico.casatortas.request.ApiClient;
 import com.trabajopractico.casatortas.ui.util.EstadoVentaUtil;
+import com.trabajopractico.casatortas.ui.util.Evento;
 
 import java.text.NumberFormat;
 import java.util.ArrayList;
@@ -181,22 +182,22 @@ public class SeguimientoViewModel extends AndroidViewModel {
     }
 
     public LiveData<Venta> getVentaParaPagar() {
-        if (ventaParaPagar == null) ventaParaPagar = new MutableLiveData<>();
+        if (ventaParaPagar == null) ventaParaPagar = new Evento<>();
         return ventaParaPagar;
     }
 
     public LiveData<Intent> getIntentComoLlegar() {
-        if (intentComoLlegar == null) intentComoLlegar = new MutableLiveData<>();
+        if (intentComoLlegar == null) intentComoLlegar = new Evento<>();
         return intentComoLlegar;
     }
 
     public LiveData<Boolean> getAccionExitosa() {
-        if (accionExitosa == null) accionExitosa = new MutableLiveData<>();
+        if (accionExitosa == null) accionExitosa = new Evento<>();
         return accionExitosa;
     }
 
     public LiveData<String> getMensaje() {
-        if (mensajeMutable == null) mensajeMutable = new MutableLiveData<>();
+        if (mensajeMutable == null) mensajeMutable = new Evento<>();
         return mensajeMutable;
     }
 
@@ -204,7 +205,6 @@ public class SeguimientoViewModel extends AndroidViewModel {
         if (visibilidadCarga == null) visibilidadCarga = new MutableLiveData<>(View.GONE);
         return visibilidadCarga;
     }
-
 
     // ── Carga ──
 
@@ -398,10 +398,6 @@ public class SeguimientoViewModel extends AndroidViewModel {
         }
     }
 
-    public void consumirComoLlegar() {
-        intentComoLlegar.setValue(null);
-    }
-
     // ── Acciones ──
 
     // "Pagar ahora": arma la Venta para la pantalla de pago y avisa a la vista que navegue
@@ -413,10 +409,6 @@ public class SeguimientoViewModel extends AndroidViewModel {
         venta.setEstado(ventaActual.getEstado());
         venta.setFecha(ventaActual.getFechaVenta());
         ventaParaPagar.setValue(venta);
-    }
-
-    public void consumirVentaParaPagar() {
-        ventaParaPagar.setValue(null);
     }
 
     public void confirmarRecepcion() {
@@ -459,10 +451,6 @@ public class SeguimientoViewModel extends AndroidViewModel {
                 mensajeMutable.postValue("Error de conexión");
             }
         });
-    }
-
-    public void consumirAccionExitosa() {
-        accionExitosa.setValue(null);
     }
 
     // ── Auxiliares ──

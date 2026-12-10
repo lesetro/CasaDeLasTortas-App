@@ -30,14 +30,12 @@ import java.util.List;
 
 public class CatalogoFragment extends Fragment implements SensorEventListener {
 
-    private static final float UMBRAL_SHAKE = 12.0f;
 
     private CatalogoViewModel mViewModel;
     private FragmentCatalogoBinding binding;
 
     private SensorManager sensorManager;
     private Sensor acelerometro;
-    private long ultimoShake = 0;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -57,9 +55,8 @@ public class CatalogoFragment extends Fragment implements SensorEventListener {
             }
         });
 
-        mViewModel.getMensaje().observe(getViewLifecycleOwner(), msg -> {
-            if (msg != null) Toast.makeText(getContext(), msg, Toast.LENGTH_LONG).show();
-        });
+        mViewModel.getMensaje().observe(getViewLifecycleOwner(),
+                msg -> Toast.makeText(getContext(), msg, Toast.LENGTH_LONG).show());
 
         mViewModel.getVisibilidadCarga().observe(getViewLifecycleOwner(),
                 visibilidad -> binding.progressBar.setVisibility(visibilidad));
@@ -105,7 +102,7 @@ public class CatalogoFragment extends Fragment implements SensorEventListener {
         // para que se vean las esquinas redondeadas del diseño.
         dialog.setOnShowListener(d -> {
             View contenedor = dialog.findViewById(com.google.android.material.R.id.design_bottom_sheet);
-            if (contenedor != null) contenedor.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+            contenedor.setBackgroundColor(android.graphics.Color.TRANSPARENT);
         });
 
         // Niveles de precio: cada chip le avisa al VM su nivel; el VM calcula el rango
@@ -118,9 +115,7 @@ public class CatalogoFragment extends Fragment implements SensorEventListener {
 
         // Cuando el VM aplicó el filtro, se cierra el panel
         mViewModel.getCerrarBuscador().observe(getViewLifecycleOwner(), cerrar -> {
-            if (cerrar == null) return;
             dialog.dismiss();
-            mViewModel.consumirCerrarBuscador();
         });
 
         // Al cerrar el panel se dejan de observar sus campos (se vuelven a observar al abrirlo)
@@ -150,8 +145,8 @@ public class CatalogoFragment extends Fragment implements SensorEventListener {
     @Override
     public void onResume() {
         super.onResume();
-        if (acelerometro != null)
-            sensorManager.registerListener(this, acelerometro, SensorManager.SENSOR_DELAY_NORMAL);
+        // Si el celular no tiene acelerómetro, Android simplemente no registra nada
+        sensorManager.registerListener(this, acelerometro, SensorManager.SENSOR_DELAY_NORMAL);
     }
 
     @Override
@@ -162,15 +157,8 @@ public class CatalogoFragment extends Fragment implements SensorEventListener {
 
     @Override
     public void onSensorChanged(SensorEvent event) {
-        float x = event.values[0], y = event.values[1], z = event.values[2];
-        float aceleracion = (float) Math.sqrt(x * x + y * y + z * z) - SensorManager.GRAVITY_EARTH;
-        if (aceleracion > UMBRAL_SHAKE) {
-            long ahora = System.currentTimeMillis();
-            if (ahora - ultimoShake > 2000) {
-                ultimoShake = ahora;
-                mViewModel.refrescarPorSacudida();
-            }
-        }
+        // Solo pasa los valores al VM: él decide si fue una sacudida
+        mViewModel.alMoverse(event.values[0], event.values[1], event.values[2]);
     }
 
     @Override

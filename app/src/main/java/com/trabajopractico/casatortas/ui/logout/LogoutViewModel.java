@@ -8,6 +8,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.trabajopractico.casatortas.request.ApiClient;
+import com.trabajopractico.casatortas.ui.util.Evento;
 
 public class LogoutViewModel extends AndroidViewModel {
 
@@ -19,7 +20,7 @@ public class LogoutViewModel extends AndroidViewModel {
 
     public LiveData<Boolean> getCerrarSesion() {
         if (cerrarSesion == null) {
-            cerrarSesion = new MutableLiveData<>();
+            cerrarSesion = new Evento<>();
         }
         return cerrarSesion;
     }

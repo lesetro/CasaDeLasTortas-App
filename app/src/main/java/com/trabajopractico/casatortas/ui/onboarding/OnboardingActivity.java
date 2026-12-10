@@ -2,6 +2,8 @@ package com.trabajopractico.casatortas.ui.onboarding;
 
 import android.content.Intent;
 import android.os.Bundle;
+
+import java.util.List;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 
@@ -17,7 +19,6 @@ public class OnboardingActivity extends AppCompatActivity {
 
     private ActivityOnboardingBinding binding;
     private OnboardingViewModel vm;
-    private ImageView[] dots;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,21 +31,19 @@ public class OnboardingActivity extends AppCompatActivity {
         // Las páginas (las arma el VM): ViewPager2 + adapter y un puntito por página
         vm.getItems().observe(this, items -> {
             binding.viewPagerOnboarding.setAdapter(new OnboardingAdapter(items, getLayoutInflater()));
-            crearDots(items.size());
         });
 
-        // Página actual: mueve el ViewPager y marca su puntito
-        vm.getPaginaActual().observe(this, posicion -> {
-            binding.viewPagerOnboarding.setCurrentItem(posicion);
-            seleccionarDot(posicion);
-        });
+        // Página actual: mueve el ViewPager
+        vm.getPaginaActual().observe(this, posicion -> binding.viewPagerOnboarding.setCurrentItem(posicion));
+
+        // Puntitos: el VM dice qué dibujo lleva cada uno; la vista solo los dibuja
+        vm.getDots().observe(this, this::dibujarDots);
 
         // "SIGUIENTE" o "COMENZAR" (lo decide el VM)
         vm.getTextoBoton().observe(this, textoRes -> binding.btnSiguiente.setText(textoRes));
 
         // El VM indica cuándo pasar al login (bienvenida ya vista o terminada)
         vm.getIrAlLogin().observe(this, ir -> {
-            if (ir == null) return;
             startActivity(new Intent(this, LoginActivity.class));
             finish();
         });
@@ -61,25 +60,16 @@ public class OnboardingActivity extends AppCompatActivity {
         vm.iniciar();
     }
 
-    // Crea un puntito (ImageView) por página
-    private void crearDots(int cantidad) {
-        dots = new ImageView[cantidad];
+    // Dibuja un puntito por página con el drawable que mandó el VM
+    private void dibujarDots(List<Integer> drawables) {
         binding.dotsContainer.removeAllViews();
-        for (int i = 0; i < cantidad; i++) {
-            dots[i] = new ImageView(this);
-            dots[i].setImageResource(R.drawable.bg_dot_inactivo);
+        for (int drawable : drawables) {
+            ImageView dot = new ImageView(this);
+            dot.setImageResource(drawable);
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             params.setMargins(8, 0, 8, 0);
-            binding.dotsContainer.addView(dots[i], params);
-        }
-    }
-
-    // Pinta el puntito de la página actual
-    private void seleccionarDot(int posicion) {
-        if (dots == null) return;
-        for (int i = 0; i < dots.length; i++) {
-            dots[i].setImageResource(i == posicion ? R.drawable.bg_dot_activo : R.drawable.bg_dot_inactivo);
+            binding.dotsContainer.addView(dot, params);
         }
     }
 }

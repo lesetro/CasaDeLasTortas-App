@@ -16,6 +16,7 @@ import com.trabajopractico.casatortas.modelo.RegisterRequest;
 import com.trabajopractico.casatortas.request.ApiClient;
 import com.trabajopractico.casatortas.ui.util.BiometriaHelper;
 import com.trabajopractico.casatortas.ui.util.Validaciones;
+import com.trabajopractico.casatortas.ui.util.Evento;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -45,17 +46,17 @@ public class RegistroViewModel extends AndroidViewModel {
     }
 
     public LiveData<String> getMensaje() {
-        if (mensaje == null) mensaje = new MutableLiveData<>();
+        if (mensaje == null) mensaje = new Evento<>();
         return mensaje;
     }
 
     public LiveData<Boolean> getRegistroExitoso() {
-        if (registroExitoso == null) registroExitoso = new MutableLiveData<>();
+        if (registroExitoso == null) registroExitoso = new Evento<>();
         return registroExitoso;
     }
 
     public LiveData<String> getIngresoDirecto() {
-        if (ingresoDirecto == null) ingresoDirecto = new MutableLiveData<>();
+        if (ingresoDirecto == null) ingresoDirecto = new Evento<>();
         return ingresoDirecto;
     }
 
@@ -183,7 +184,9 @@ public class RegistroViewModel extends AndroidViewModel {
                             }
                         }
                         mensaje.postValue("¡Bienvenido/a! Tu cuenta quedó creada.");
-                        ingresoDirecto.postValue(response.body().getUser().getRol());
+                        // Solo se entra si el servidor devolvió un rol (la vista ya no lo pregunta)
+                        String rol = response.body().getUser().getRol();
+                        if (rol != null && !rol.isEmpty()) ingresoDirecto.postValue(rol);
                         return;
                     }
                     mensaje.postValue("¡Listo! Te enviamos un mail de verificación. Confirmalo e ingresá.");

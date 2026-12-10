@@ -44,9 +44,8 @@ public class MisComprasFragment extends Fragment {
         mViewModel.getVisibilidadCarga().observe(getViewLifecycleOwner(),
                 visibilidad -> binding.progressBar.setVisibility(visibilidad));
 
-        mViewModel.getMensaje().observe(getViewLifecycleOwner(), msg -> {
-            if (msg != null) Toast.makeText(getContext(), msg, Toast.LENGTH_LONG).show();
-        });
+        mViewModel.getMensaje().observe(getViewLifecycleOwner(),
+                msg -> Toast.makeText(getContext(), msg, Toast.LENGTH_LONG).show());
 
         // Chips de filtro: las etiquetas las da el VM; al tocar uno se le avisa la posición
         String[] etiquetas = mViewModel.getEtiquetasFiltro();

@@ -38,11 +38,9 @@ public class DetalleTortaFragment extends Fragment {
         mViewModel.getTortaMutable().observe(getViewLifecycleOwner(), new Observer<Torta>() {
             @Override
             public void onChanged(Torta torta) {
-                if (torta != null) {
-                    binding.cardResumen.tvNombreDetalle.setText(torta.getNombre());
-                    binding.cardDescripcion.tvDescripcionDetalle.setText(torta.getDescripcion());
-                    binding.cardResumen.tvCategoriaDetalle.setText(torta.getCategoria());
-                }
+                binding.cardResumen.tvNombreDetalle.setText(torta.getNombre());
+                binding.cardDescripcion.tvDescripcionDetalle.setText(torta.getDescripcion());
+                binding.cardResumen.tvCategoriaDetalle.setText(torta.getCategoria());
             }
         });
 
@@ -82,17 +80,14 @@ public class DetalleTortaFragment extends Fragment {
         mViewModel.getVisibilidadGaleria().observe(getViewLifecycleOwner(),
                 visibilidad -> binding.recyclerImagenes.setVisibility(visibilidad));
 
-        mViewModel.getMensaje().observe(getViewLifecycleOwner(), msg -> {
-            if (msg != null) Toast.makeText(getContext(), msg, Toast.LENGTH_LONG).show();
-        });
+        mViewModel.getMensaje().observe(getViewLifecycleOwner(),
+                msg -> Toast.makeText(getContext(), msg, Toast.LENGTH_LONG).show());
 
         // "Cómo llegar": el VM arma el Intent; la vista solo lo abre
         mViewModel.getIntentComoLlegar().observe(getViewLifecycleOwner(), new Observer<Intent>() {
             @Override
             public void onChanged(Intent intent) {
-                if (intent == null) return;
                 startActivity(intent);
-                mViewModel.consumirComoLlegar();
             }
         });
 
@@ -115,9 +110,7 @@ public class DetalleTortaFragment extends Fragment {
             public void onChanged(DetalleTortaViewModel.MapaActual mapaActual) {
                 SupportMapFragment smf = (SupportMapFragment) getChildFragmentManager()
                         .findFragmentById(R.id.mapaContainer);
-                if (smf != null) {
-                    smf.getMapAsync(mapaActual);
-                }
+                smf.getMapAsync(mapaActual); // el mapa está declarado en el XML: siempre existe
             }
         });
         mViewModel.getVisibilidadMapa().observe(getViewLifecycleOwner(),

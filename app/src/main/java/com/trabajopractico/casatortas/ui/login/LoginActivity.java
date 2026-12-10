@@ -15,17 +15,13 @@ import android.widget.Toast;
 import android.os.CancellationSignal;
 
 import androidx.annotation.NonNull;
-import androidx.credentials.Credential;
 import androidx.credentials.CredentialManager;
 import androidx.credentials.CredentialManagerCallback;
-import androidx.credentials.CustomCredential;
 import androidx.credentials.GetCredentialRequest;
 import androidx.credentials.GetCredentialResponse;
-import androidx.credentials.exceptions.GetCredentialCancellationException;
 import androidx.credentials.exceptions.GetCredentialException;
 
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
-import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import com.trabajopractico.casatortas.R;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.biometric.BiometricManager;
@@ -43,14 +39,12 @@ import com.trabajopractico.casatortas.databinding.ActivityLoginBinding;
 public class LoginActivity extends AppCompatActivity implements SensorEventListener {
 
     private static final String TAG = "LoginActivity";
-    private static final float UMBRAL_SHAKE = 12.0f;
 
     private ActivityLoginBinding binding;
     private LoginViewModel vm;
 
     private SensorManager sensorManager;
     private Sensor acelerometro;
-    private long ultimoShake = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -72,9 +66,7 @@ public class LoginActivity extends AppCompatActivity implements SensorEventListe
         vm.getMensaje().observe(this, new Observer<String>() {
             @Override
             public void onChanged(String msg) {
-                if (msg != null && !msg.isEmpty()) {
-                    Toast.makeText(LoginActivity.this, msg, Toast.LENGTH_SHORT).show();
-                }
+                Toast.makeText(LoginActivity.this, msg, Toast.LENGTH_SHORT).show();
             }
         });
 
@@ -82,13 +74,11 @@ public class LoginActivity extends AppCompatActivity implements SensorEventListe
         vm.getRolUsuario().observe(this, new Observer<String>() {
             @Override
             public void onChanged(String rol) {
-                if (rol != null && !rol.isEmpty()) {
-                    Intent intent = new Intent(LoginActivity.this, MainActivity.class);
-                    intent.putExtra("rol", rol);
-                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                    startActivity(intent);
-                    finish();
-                }
+                Intent intent = new Intent(LoginActivity.this, MainActivity.class);
+                intent.putExtra("rol", rol);
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
+                finish();
             }
         });
 
@@ -125,19 +115,15 @@ public class LoginActivity extends AppCompatActivity implements SensorEventListe
 
         // Cuenta de Google sin registrar → registro con email y nombre precargados
         vm.getRegistroGoogle().observe(this, datos -> {
-            if (datos == null) return;
             Intent intent = new Intent(LoginActivity.this,
                     com.trabajopractico.casatortas.ui.registro.RegistroActivity.class);
             intent.putExtra(com.trabajopractico.casatortas.ui.registro.RegistroActivity.EXTRA_GOOGLE_EMAIL, datos[0]);
             intent.putExtra(com.trabajopractico.casatortas.ui.registro.RegistroActivity.EXTRA_GOOGLE_NOMBRE, datos[1]);
             startActivity(intent);
-            vm.registroGoogleAbierto();
         });
 
         // El VM pide la huella (con el Cipher listo): la vista abre el lector del sistema
         vm.getPedirHuella().observe(this, cipher -> {
-            if (cipher == null) return;
-            vm.consumirPedirHuella();
             mostrarHuella("Ingresá con tu huella", cipher, new BiometricPrompt.AuthenticationCallback() {
                 @Override
                 public void onAuthenticationSucceeded(@NonNull BiometricPrompt.AuthenticationResult result) {
@@ -148,10 +134,8 @@ public class LoginActivity extends AppCompatActivity implements SensorEventListe
 
         // Sacudir el celular: el VM avisa que hay que limpiar los campos
         vm.getLimpiarCampos().observe(this, limpiar -> {
-            if (limpiar == null) return;
             binding.etEmail.setText("");
             binding.etPassword.setText("");
-            vm.consumirLimpiarCampos();
         });
 
         // Al abrir el login por primera vez: si hay huella guardada, el VM la pide sola
@@ -184,21 +168,14 @@ public class LoginActivity extends AppCompatActivity implements SensorEventListe
                 new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
                     @Override
                     public void onResult(GetCredentialResponse result) {
-                        Credential credencial = result.getCredential();
-                        if (credencial instanceof CustomCredential
-                                && GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(credencial.getType())) {
-                            GoogleIdTokenCredential google = GoogleIdTokenCredential.createFrom(
-                                    ((CustomCredential) credencial).getData());
-                            vm.loginConGoogle(google.getIdToken());
-                        } else {
-                            vm.googleFallo(false);
-                        }
+                        // El VM revisa que sea una credencial de Google y sigue con el login
+                        vm.credencialGoogleRecibida(result.getCredential());
                     }
 
                     @Override
                     public void onError(@NonNull GetCredentialException e) {
                         Log.e(TAG, "Google: " + e.getClass().getSimpleName() + " " + e.getMessage());
-                        vm.googleFallo(e instanceof GetCredentialCancellationException);
+                        vm.errorGoogle(e);
                     }
                 });
     }
@@ -218,9 +195,8 @@ public class LoginActivity extends AppCompatActivity implements SensorEventListe
     @Override
     protected void onResume() {
         super.onResume();
-        if (acelerometro != null) {
-            sensorManager.registerListener(this, acelerometro, SensorManager.SENSOR_DELAY_NORMAL);
-        }
+        // Si el celular no tiene acelerómetro, Android simplemente no registra nada
+        sensorManager.registerListener(this, acelerometro, SensorManager.SENSOR_DELAY_NORMAL);
     }
 
     @Override
@@ -232,18 +208,8 @@ public class LoginActivity extends AppCompatActivity implements SensorEventListe
     // Shake → avisa al VM, que pide limpiar los campos (misma técnica de detección que Inmobiliaria)
     @Override
     public void onSensorChanged(SensorEvent event) {
-        float x = event.values[0];
-        float y = event.values[1];
-        float z = event.values[2];
-        float aceleracion = (float) Math.sqrt(x * x + y * y + z * z) - SensorManager.GRAVITY_EARTH;
-
-        if (aceleracion > UMBRAL_SHAKE) {
-            long ahora = System.currentTimeMillis();
-            if (ahora - ultimoShake > 2000) {
-                ultimoShake = ahora;
-                vm.alSacudir();
-            }
-        }
+        // Solo pasa los valores al VM: él decide si fue una sacudida
+        vm.alMoverse(event.values[0], event.values[1], event.values[2]);
     }
 
     @Override

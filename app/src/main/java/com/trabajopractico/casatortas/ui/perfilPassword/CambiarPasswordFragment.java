@@ -31,14 +31,13 @@ public class CambiarPasswordFragment extends Fragment {
                 .centerCrop()
                 .into(binding.ivHeaderFondo);
 
-        mViewModel.getMensaje().observe(getViewLifecycleOwner(), msg -> {
-            if (msg != null) Toast.makeText(getContext(), msg, Toast.LENGTH_LONG).show();
-        });
+        mViewModel.getMensaje().observe(getViewLifecycleOwner(),
+                msg -> Toast.makeText(getContext(), msg, Toast.LENGTH_LONG).show());
 
         mViewModel.getExitoso().observe(getViewLifecycleOwner(), new Observer<Boolean>() {
             @Override
             public void onChanged(Boolean ok) {
-                if (Boolean.TRUE.equals(ok)) requireActivity().onBackPressed();
+                requireActivity().onBackPressed();
             }
         });
 

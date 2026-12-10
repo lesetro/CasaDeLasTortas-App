@@ -63,9 +63,8 @@ public class CarritoFragment extends Fragment {
         mViewModel.getVisibilidadVacio().observe(getViewLifecycleOwner(),
                 visibilidad -> binding.tvCarritoVacio.setVisibility(visibilidad));
 
-        mViewModel.getMensaje().observe(getViewLifecycleOwner(), msg -> {
-            if (msg != null) Toast.makeText(getContext(), msg, Toast.LENGTH_LONG).show();
-        });
+        mViewModel.getMensaje().observe(getViewLifecycleOwner(),
+                msg -> Toast.makeText(getContext(), msg, Toast.LENGTH_LONG).show());
 
         mViewModel.getVisibilidadCarga().observe(getViewLifecycleOwner(),
                 visibilidad -> binding.progressBar.setVisibility(visibilidad));

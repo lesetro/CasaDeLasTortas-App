@@ -32,8 +32,7 @@ public class RecuperarPasswordActivity extends AppCompatActivity {
         vm.getMensaje().observe(this, new Observer<String>() {
             @Override
             public void onChanged(String msg) {
-                if (msg != null && !msg.isEmpty())
-                    Toast.makeText(RecuperarPasswordActivity.this, msg, Toast.LENGTH_LONG).show();
+                Toast.makeText(RecuperarPasswordActivity.this, msg, Toast.LENGTH_LONG).show();
             }
         });
 
@@ -41,7 +40,7 @@ public class RecuperarPasswordActivity extends AppCompatActivity {
         vm.getExitoso().observe(this, new Observer<Boolean>() {
             @Override
             public void onChanged(Boolean ok) {
-                if (ok != null) finish();
+                finish();
             }
         });
 

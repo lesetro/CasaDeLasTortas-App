@@ -11,6 +11,7 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.trabajopractico.casatortas.modelo.VentaResumen;
 import com.trabajopractico.casatortas.request.ApiClient;
+import com.trabajopractico.casatortas.ui.util.Evento;
 
 import java.util.List;
 
@@ -40,7 +41,7 @@ public class MisComprasViewModel extends AndroidViewModel {
     }
 
     public LiveData<String> getMensaje() {
-        if (mensajeMutable == null) mensajeMutable = new MutableLiveData<>();
+        if (mensajeMutable == null) mensajeMutable = new Evento<>();
         return mensajeMutable;
     }
 

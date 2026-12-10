@@ -63,36 +63,29 @@ public class SeguimientoFragment extends Fragment {
         mViewModel.getVisibilidadReclamo().observe(getViewLifecycleOwner(), v -> binding.btnAbrirReclamo.setVisibility(v));
 
         mViewModel.getVisibilidadCarga().observe(getViewLifecycleOwner(), v -> binding.progressBar.setVisibility(v));
-        mViewModel.getMensaje().observe(getViewLifecycleOwner(), msg -> {
-            if (msg != null) Toast.makeText(getContext(), msg, Toast.LENGTH_LONG).show();
-        });
+        mViewModel.getMensaje().observe(getViewLifecycleOwner(),
+                msg -> Toast.makeText(getContext(), msg, Toast.LENGTH_LONG).show());
 
         // Observer de navegación: "Pagar ahora" → pantalla de pago con la venta
         mViewModel.getVentaParaPagar().observe(getViewLifecycleOwner(), new Observer<Venta>() {
             @Override
             public void onChanged(Venta venta) {
-                if (venta == null) return;
                 Bundle bundle = new Bundle();
                 bundle.putSerializable("venta", venta);
                 Navigation.findNavController(requireView()).navigate(R.id.action_seguimiento_to_comprobante, bundle);
-                mViewModel.consumirVentaParaPagar();
             }
         });
 
         // Tras confirmar/cancelar, volvemos al historial
         mViewModel.getAccionExitosa().observe(getViewLifecycleOwner(), ok -> {
-            if (ok == null) return;
             Navigation.findNavController(requireView()).popBackStack();
-            mViewModel.consumirAccionExitosa();
         });
 
         // "Cómo llegar": el VM arma el Intent; la vista solo lo abre
         mViewModel.getIntentComoLlegar().observe(getViewLifecycleOwner(), new Observer<Intent>() {
             @Override
             public void onChanged(Intent intent) {
-                if (intent == null) return;
                 startActivity(intent);
-                mViewModel.consumirComoLlegar();
             }
         });
 
@@ -119,9 +112,7 @@ public class SeguimientoFragment extends Fragment {
             public void onChanged(SeguimientoViewModel.MapaSeguimiento mapa) {
                 SupportMapFragment smf = (SupportMapFragment) getChildFragmentManager()
                         .findFragmentById(R.id.mapaContainerSeguimiento);
-                if (smf != null) {
-                    smf.getMapAsync(mapa);
-                }
+                smf.getMapAsync(mapa); // el mapa está declarado en el XML: siempre existe
             }
         });
         mViewModel.getVisibilidadMapa().observe(getViewLifecycleOwner(),

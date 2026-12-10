@@ -13,6 +13,7 @@ import androidx.lifecycle.MutableLiveData;
 import com.trabajopractico.casatortas.modelo.CrearDisputaRequest;
 import com.trabajopractico.casatortas.modelo.VentaResumen;
 import com.trabajopractico.casatortas.request.ApiClient;
+import com.trabajopractico.casatortas.ui.util.Evento;
 
 import java.text.NumberFormat;
 import java.util.ArrayList;
@@ -78,7 +79,7 @@ public class ReclamoViewModel extends AndroidViewModel {
     }
 
     public LiveData<String> getMensaje() {
-        if (mensajeMutable == null) mensajeMutable = new MutableLiveData<>();
+        if (mensajeMutable == null) mensajeMutable = new Evento<>();
         return mensajeMutable;
     }
 
@@ -93,12 +94,8 @@ public class ReclamoViewModel extends AndroidViewModel {
     }
 
     public LiveData<Boolean> getExitoso() {
-        if (exitoso == null) exitoso = new MutableLiveData<>();
+        if (exitoso == null) exitoso = new Evento<>();
         return exitoso;
-    }
-
-    public void consumirExitoso() {
-        exitoso.setValue(null);
     }
 
     // ── Carga ──

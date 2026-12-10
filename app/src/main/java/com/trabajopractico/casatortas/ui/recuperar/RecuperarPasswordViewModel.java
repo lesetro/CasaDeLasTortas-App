@@ -12,6 +12,7 @@ import androidx.lifecycle.MutableLiveData;
 import com.trabajopractico.casatortas.modelo.ResetPasswordRequest;
 import com.trabajopractico.casatortas.request.ApiClient;
 import com.trabajopractico.casatortas.ui.util.Validaciones;
+import com.trabajopractico.casatortas.ui.util.Evento;
 
 import okhttp3.ResponseBody;
 import retrofit2.Call;
@@ -31,14 +32,14 @@ public class RecuperarPasswordViewModel extends AndroidViewModel {
 
     public LiveData<String> getMensaje() {
         if (mensaje == null) {
-            mensaje = new MutableLiveData<>();
+            mensaje = new Evento<>();
         }
         return mensaje;
     }
 
     public LiveData<Boolean> getExitoso() {
         if (exitoso == null) {
-            exitoso = new MutableLiveData<>();
+            exitoso = new Evento<>();
         }
         return exitoso;
     }

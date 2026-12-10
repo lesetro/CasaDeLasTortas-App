@@ -5,10 +5,15 @@ import android.util.Log;
 import android.view.View;
 
 import androidx.annotation.NonNull;
+import androidx.credentials.Credential;
+import androidx.credentials.CustomCredential;
+import androidx.credentials.exceptions.GetCredentialCancellationException;
+import androidx.credentials.exceptions.GetCredentialException;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.GoogleAuthProvider;
@@ -20,6 +25,8 @@ import com.trabajopractico.casatortas.modelo.LoginRequest;
 import com.trabajopractico.casatortas.request.ApiClient;
 import com.trabajopractico.casatortas.ui.util.BiometriaHelper;
 import com.trabajopractico.casatortas.ui.util.Validaciones;
+import com.trabajopractico.casatortas.ui.util.DetectorSacudida;
+import com.trabajopractico.casatortas.ui.util.Evento;
 
 import android.security.keystore.KeyPermanentlyInvalidatedException;
 
@@ -57,14 +64,14 @@ public class LoginViewModel extends AndroidViewModel {
 
     public LiveData<String> getMensaje() {
         if (mensaje == null) {
-            mensaje = new MutableLiveData<>();
+            mensaje = new Evento<>();
         }
         return mensaje;
     }
 
     public LiveData<String> getRolUsuario() {
         if (rolUsuario == null) {
-            rolUsuario = new MutableLiveData<>();
+            rolUsuario = new Evento<>();
         }
         return rolUsuario;
     }
@@ -97,28 +104,20 @@ public class LoginViewModel extends AndroidViewModel {
         return textoBoton;
     }
 
-    // Cipher listo para pedir la huella (evento: la vista abre el lector y lo consume)
+    // Cipher listo para pedir la huella (evento: se entrega una sola vez)
     public LiveData<Cipher> getPedirHuella() {
         if (pedirHuella == null) {
-            pedirHuella = new MutableLiveData<>();
+            pedirHuella = new Evento<>();
         }
         return pedirHuella;
-    }
-
-    public void consumirPedirHuella() {
-        pedirHuella.setValue(null);
     }
 
     // true = limpiar los campos (evento por sacudir el celular)
     public LiveData<Boolean> getLimpiarCampos() {
         if (limpiarCampos == null) {
-            limpiarCampos = new MutableLiveData<>();
+            limpiarCampos = new Evento<>();
         }
         return limpiarCampos;
-    }
-
-    public void consumirLimpiarCampos() {
-        limpiarCampos.setValue(null);
     }
 
     // Al abrir la pantalla por primera vez: si hay huella guardada, se pide directamente
@@ -148,14 +147,38 @@ public class LoginViewModel extends AndroidViewModel {
         if (cipher != null) pedirHuella.setValue(cipher); // si es null, ya se avisó el motivo
     }
 
+    // ── Sacudida del celular ── la vista pasa los valores del acelerómetro y el VM decide
+    private final DetectorSacudida detectorSacudida = new DetectorSacudida();
+
+    public void alMoverse(float x, float y, float z) {
+        if (detectorSacudida.esSacudida(x, y, z)) alSacudir();
+    }
+
     // El celular se sacudió: limpiar los campos
-    public void alSacudir() {
+    private void alSacudir() {
         limpiarCampos.setValue(true);
         mensaje.setValue("Campos limpiados");
     }
 
+    // Llegó la respuesta del selector de cuentas: solo sirve si es una credencial de Google
+    public void credencialGoogleRecibida(Credential credencial) {
+        if (credencial instanceof CustomCredential
+                && GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(credencial.getType())) {
+            GoogleIdTokenCredential google = GoogleIdTokenCredential.createFrom(
+                    ((CustomCredential) credencial).getData());
+            loginConGoogle(google.getIdToken());
+        } else {
+            googleFallo(false);
+        }
+    }
+
+    // El selector de cuentas devolvió un error: si el usuario lo canceló no se avisa nada
+    public void errorGoogle(GetCredentialException e) {
+        googleFallo(e instanceof GetCredentialCancellationException);
+    }
+
     // El ingreso con Google falló antes de llegar al servidor (si el usuario canceló, no se avisa)
-    public void googleFallo(boolean cancelado) {
+    private void googleFallo(boolean cancelado) {
         if (!cancelado) mensaje.setValue("No se pudo ingresar con Google");
     }
 
@@ -170,14 +193,9 @@ public class LoginViewModel extends AndroidViewModel {
 
     public LiveData<String[]> getRegistroGoogle() {
         if (registroGoogle == null) {
-            registroGoogle = new MutableLiveData<>();
+            registroGoogle = new Evento<>();
         }
         return registroGoogle;
-    }
-
-    // Ya se abrió el registro: se limpia para no reabrirlo al volver o girar la pantalla
-    public void registroGoogleAbierto() {
-        registroGoogle.setValue(null);
     }
 
     // ¿El botón debe ingresar con huella? Solo si hay datos guardados y no se escribió nada
@@ -280,7 +298,12 @@ public class LoginViewModel extends AndroidViewModel {
             }
         }
         ingresoPorHuella = false;
-        rolUsuario.postValue(rol);
+        entrar(rol);
+    }
+
+    // Solo se entra a la app si el servidor devolvió un rol (la vista ya no lo pregunta)
+    private void entrar(String rol) {
+        if (rol != null && !rol.isEmpty()) rolUsuario.postValue(rol);
     }
 
     private void errorDeCredenciales() {
@@ -372,7 +395,7 @@ public class LoginViewModel extends AndroidViewModel {
                     ApiClient.guardarToken(getApplication(), resp.getToken());
                     ApiClient.guardarRol(getApplication(), resp.getUser().getRol());
                     Log.d("LOGIN", "Login con Google OK - rol: " + resp.getUser().getRol());
-                    rolUsuario.postValue(resp.getUser().getRol());
+                    entrar(resp.getUser().getRol());
                 } else if (response.code() == 404) {
                     // Cuenta de Google sin registrar → ir al registro con los datos precargados
                     String email = "", nombre = "";

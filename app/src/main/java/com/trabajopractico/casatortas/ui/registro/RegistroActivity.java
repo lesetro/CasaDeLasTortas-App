@@ -36,15 +36,14 @@ public class RegistroActivity extends AppCompatActivity {
                 .into(binding.ivHeaderFondo);
 
         vm.getMensaje().observe(this, msg -> {
-            if (msg != null && !msg.isEmpty())
-                Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+            Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
         });
 
         // Registro OK → volver al login (el usuario verifica el mail y luego ingresa)
         vm.getRegistroExitoso().observe(this, new Observer<Boolean>() {
             @Override
             public void onChanged(Boolean ok) {
-                if (ok != null) finish(); // vuelve al login (que está debajo)
+                finish(); // vuelve al login (que está debajo)
             }
         });
 
@@ -59,13 +58,11 @@ public class RegistroActivity extends AppCompatActivity {
 
         // Registro con Google OK → entra directo a la app (no hace falta verificar el mail)
         vm.getIngresoDirecto().observe(this, rol -> {
-            if (rol != null && !rol.isEmpty()) {
-                Intent intent = new Intent(RegistroActivity.this, MainActivity.class);
-                intent.putExtra("rol", rol);
-                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                startActivity(intent);
-                finish();
-            }
+            Intent intent = new Intent(RegistroActivity.this, MainActivity.class);
+            intent.putExtra("rol", rol);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
         });
 
         vm.getBotonHabilitado().observe(this, habilitado -> binding.btnRegistrar.setEnabled(habilitado));

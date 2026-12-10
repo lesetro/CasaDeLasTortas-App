@@ -10,6 +10,7 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.trabajopractico.casatortas.modelo.ChangePasswordRequest;
 import com.trabajopractico.casatortas.request.ApiClient;
+import com.trabajopractico.casatortas.ui.util.Evento;
 
 import okhttp3.ResponseBody;
 import retrofit2.Call;
@@ -26,12 +27,12 @@ public class CambiarPasswordViewModel extends AndroidViewModel {
     }
 
     public LiveData<String> getMensaje() {
-        if (mensajeMutable == null) mensajeMutable = new MutableLiveData<>();
+        if (mensajeMutable == null) mensajeMutable = new Evento<>();
         return mensajeMutable;
     }
 
     public LiveData<Boolean> getExitoso() {
-        if (exitosoMutable == null) exitosoMutable = new MutableLiveData<>();
+        if (exitosoMutable == null) exitosoMutable = new Evento<>();
         return exitosoMutable;
     }
 

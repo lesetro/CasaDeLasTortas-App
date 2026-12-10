@@ -13,6 +13,7 @@ import com.trabajopractico.casatortas.modelo.CrearVentaRequest;
 import com.trabajopractico.casatortas.modelo.DatosPlataforma;
 import com.trabajopractico.casatortas.modelo.Venta;
 import com.trabajopractico.casatortas.request.ApiClient;
+import com.trabajopractico.casatortas.ui.util.Evento;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -52,12 +53,12 @@ public class CheckoutViewModel extends AndroidViewModel {
     }
 
     public LiveData<Venta> getVentaCreada() {
-        if (ventaCreadaMutable == null) ventaCreadaMutable = new MutableLiveData<>();
+        if (ventaCreadaMutable == null) ventaCreadaMutable = new Evento<>();
         return ventaCreadaMutable;
     }
 
     public LiveData<String> getMensaje() {
-        if (mensajeMutable == null) mensajeMutable = new MutableLiveData<>();
+        if (mensajeMutable == null) mensajeMutable = new Evento<>();
         return mensajeMutable;
     }
 
@@ -75,12 +76,6 @@ public class CheckoutViewModel extends AndroidViewModel {
     private void cargando(boolean si) {
         botonHabilitado.postValue(!si);
         visibilidadCarga.postValue(si ? View.VISIBLE : View.GONE);
-    }
-
-    // Se llama después de navegar a comprobante. Limpia el evento para que, al volver
-    // atrás a Checkout, el observer NO se vuelva a disparar y rebote de nuevo a comprobante.
-    public void consumirVentaCreada() {
-        if (ventaCreadaMutable != null) ventaCreadaMutable.setValue(null);
     }
 
     // Trae el CBU/alias de la plataforma para transferir y arma los textos
