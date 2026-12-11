@@ -88,7 +88,10 @@ public class PerfilViewModel extends AndroidViewModel {
     // Obtiene el perfil del comprador logueado (el back lo deduce del token)
     public void obtenerPerfil() {
         String token = ApiClient.tokenBearer(getApplication());
-        ApiClient.getServicio().me(token).enqueue(new Callback<ApiClient.MeResponse>() {
+        ApiClient.MiServicioCasaTortas api = ApiClient.getServicio();
+        Call<ApiClient.MeResponse> call = api.me(token);
+
+        call.enqueue(new Callback<ApiClient.MeResponse>() {
             @Override
             public void onResponse(Call<ApiClient.MeResponse> call, Response<ApiClient.MeResponse> response) {
                 if (response.isSuccessful() && response.body() != null && response.body().getUser() != null) {
@@ -117,21 +120,23 @@ public class PerfilViewModel extends AndroidViewModel {
 
     private void cargarCompradorCompleto() {
         String token = ApiClient.tokenBearer(getApplication());
-        ApiClient.getServicio().getComprador(token, compradorId)
-                .enqueue(new Callback<CompradorPerfil>() {
-                    @Override
-                    public void onResponse(Call<CompradorPerfil> call, Response<CompradorPerfil> response) {
-                        if (response.isSuccessful() && response.body() != null) {
-                            compradorActual = response.body();
-                            compradorMutable.postValue(compradorActual); // para prefiltrar los campos editables
-                        }
-                    }
+        ApiClient.MiServicioCasaTortas api = ApiClient.getServicio();
+        Call<CompradorPerfil> call = api.getComprador(token, compradorId);
 
-                    @Override
-                    public void onFailure(Call<CompradorPerfil> call, Throwable t) {
-                        Log.d("ErrorPerfil", "Error comprador", t);
-                    }
-                });
+        call.enqueue(new Callback<CompradorPerfil>() {
+            @Override
+            public void onResponse(Call<CompradorPerfil> call, Response<CompradorPerfil> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    compradorActual = response.body();
+                    compradorMutable.postValue(compradorActual); // para prefiltrar los campos editables
+                }
+            }
+
+            @Override
+            public void onFailure(Call<CompradorPerfil> call, Throwable t) {
+                Log.d("ErrorPerfil", "Error comprador", t);
+            }
+        });
     }
 
     // Sube la foto de avatar (multipart) y refresca el perfil. Privado: se dispara
@@ -148,25 +153,27 @@ public class PerfilViewModel extends AndroidViewModel {
                 "archivo", "avatar.jpg", requestFile);
 
         String token = ApiClient.tokenBearer(getApplication());
-        ApiClient.getServicio().subirAvatar(token, personaId, archivoPart)
-                .enqueue(new Callback<ResponseBody>() {
-                    @Override
-                    public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
-                        if (response.isSuccessful()) {
-                            mensajeMutable.postValue("Perfil y foto actualizados");
-                        } else {
-                            mensajeMutable.postValue("Perfil guardado, pero la foto falló (código " + response.code() + ")");
-                        }
-                        obtenerPerfil(); // refresca avatar + datos
-                    }
+        ApiClient.MiServicioCasaTortas api = ApiClient.getServicio();
+        Call<ResponseBody> call = api.subirAvatar(token, personaId, archivoPart);
 
-                    @Override
-                    public void onFailure(Call<ResponseBody> call, Throwable t) {
-                        Log.d("ErrorPerfil", "Error al subir avatar", t);
-                        mensajeMutable.postValue("Perfil guardado, pero la foto no se subió (sin conexión)");
-                        obtenerPerfil();
-                    }
-                });
+        call.enqueue(new Callback<ResponseBody>() {
+            @Override
+            public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
+                if (response.isSuccessful()) {
+                    mensajeMutable.postValue("Perfil y foto actualizados");
+                } else {
+                    mensajeMutable.postValue("Perfil guardado, pero la foto falló (código " + response.code() + ")");
+                }
+                obtenerPerfil(); // refresca avatar + datos
+            }
+
+            @Override
+            public void onFailure(Call<ResponseBody> call, Throwable t) {
+                Log.d("ErrorPerfil", "Error al subir avatar", t);
+                mensajeMutable.postValue("Perfil guardado, pero la foto no se subió (sin conexión)");
+                obtenerPerfil();
+            }
+        });
     }
 
     // Lee la imagen del Uri y la comprime a JPEG (igual que en el comprobante)
@@ -200,29 +207,31 @@ public class PerfilViewModel extends AndroidViewModel {
         compradorActual.setCiudad(ciudad.trim());
 
         String token = ApiClient.tokenBearer(getApplication());
-        ApiClient.getServicio().actualizarComprador(token, compradorId, compradorActual)
-                .enqueue(new Callback<ResponseBody>() {
-                    @Override
-                    public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
-                        if (response.isSuccessful()) {
-                            avatarPendiente = null; // ya no queda una foto pendiente
-                            // Si eligió una foto nueva, recién ahora la subimos
-                            if (avatarUri != null) {
-                                subirAvatar(personaId, avatarUri);
-                            } else {
-                                mensajeMutable.postValue("Perfil actualizado");
-                                obtenerPerfil(); // refresca los datos guardados
-                            }
-                        } else {
-                            mensajeMutable.postValue("No se pudo guardar (código " + response.code() + ")");
-                        }
-                    }
+        ApiClient.MiServicioCasaTortas api = ApiClient.getServicio();
+        Call<ResponseBody> call = api.actualizarComprador(token, compradorId, compradorActual);
 
-                    @Override
-                    public void onFailure(Call<ResponseBody> call, Throwable t) {
-                        Log.d("ErrorPerfil", "Error al guardar", t);
-                        mensajeMutable.postValue("Error de conexión");
+        call.enqueue(new Callback<ResponseBody>() {
+            @Override
+            public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
+                if (response.isSuccessful()) {
+                    avatarPendiente = null; // ya no queda una foto pendiente
+                    // Si eligió una foto nueva, recién ahora la subimos
+                    if (avatarUri != null) {
+                        subirAvatar(personaId, avatarUri);
+                    } else {
+                        mensajeMutable.postValue("Perfil actualizado");
+                        obtenerPerfil(); // refresca los datos guardados
                     }
-                });
+                } else {
+                    mensajeMutable.postValue("No se pudo guardar (código " + response.code() + ")");
+                }
+            }
+
+            @Override
+            public void onFailure(Call<ResponseBody> call, Throwable t) {
+                Log.d("ErrorPerfil", "Error al guardar", t);
+                mensajeMutable.postValue("Error de conexión");
+            }
+        });
     }
 }

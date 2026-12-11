@@ -116,26 +116,28 @@ public class ReclamoViewModel extends AndroidViewModel {
     // Carga las compras del usuario y arma la etiqueta de cada una para el desplegable
     private void cargarVentas() {
         String token = ApiClient.tokenBearer(getApplication());
-        ApiClient.getServicio().getMisCompras(token, 1, 50, null)
-                .enqueue(new Callback<ApiClient.MisComprasResponse>() {
-                    @Override
-                    public void onResponse(Call<ApiClient.MisComprasResponse> call, Response<ApiClient.MisComprasResponse> response) {
-                        if (response.isSuccessful() && response.body() != null && response.body().getVentas() != null) {
-                            ventas = response.body().getVentas();
-                            NumberFormat nf = NumberFormat.getInstance(new Locale("es", "AR"));
-                            List<String> etiquetas = new ArrayList<>();
-                            for (VentaResumen v : ventas) {
-                                etiquetas.add("#" + v.getNumeroOrden() + "  ·  $ " + nf.format(v.getTotal()));
-                            }
-                            etiquetasCompras.postValue(etiquetas);
-                        }
-                    }
+        ApiClient.MiServicioCasaTortas api = ApiClient.getServicio();
+        Call<ApiClient.MisComprasResponse> call = api.getMisCompras(token, 1, 50, null);
 
-                    @Override
-                    public void onFailure(Call<ApiClient.MisComprasResponse> call, Throwable t) {
-                        Log.d("ErrorReclamo", "Error al cargar compras", t);
+        call.enqueue(new Callback<ApiClient.MisComprasResponse>() {
+            @Override
+            public void onResponse(Call<ApiClient.MisComprasResponse> call, Response<ApiClient.MisComprasResponse> response) {
+                if (response.isSuccessful() && response.body() != null && response.body().getVentas() != null) {
+                    ventas = response.body().getVentas();
+                    NumberFormat nf = NumberFormat.getInstance(new Locale("es", "AR"));
+                    List<String> etiquetas = new ArrayList<>();
+                    for (VentaResumen v : ventas) {
+                        etiquetas.add("#" + v.getNumeroOrden() + "  ·  $ " + nf.format(v.getTotal()));
                     }
-                });
+                    etiquetasCompras.postValue(etiquetas);
+                }
+            }
+
+            @Override
+            public void onFailure(Call<ApiClient.MisComprasResponse> call, Throwable t) {
+                Log.d("ErrorReclamo", "Error al cargar compras", t);
+            }
+        });
     }
 
     // ── Enviar ──
@@ -169,7 +171,10 @@ public class ReclamoViewModel extends AndroidViewModel {
 
         String token = ApiClient.tokenBearer(getApplication());
         CrearDisputaRequest body = new CrearDisputaRequest(ventaId, detalleVentaId, tipo, descripcion);
-        ApiClient.getServicio().crearDisputa(token, body).enqueue(new Callback<ResponseBody>() {
+        ApiClient.MiServicioCasaTortas api = ApiClient.getServicio();
+        Call<ResponseBody> call = api.crearDisputa(token, body);
+
+        call.enqueue(new Callback<ResponseBody>() {
             @Override
             public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
                 botonHabilitado.postValue(true);

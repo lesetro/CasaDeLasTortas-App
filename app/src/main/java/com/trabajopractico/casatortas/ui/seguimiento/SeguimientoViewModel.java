@@ -215,7 +215,10 @@ public class SeguimientoViewModel extends AndroidViewModel {
         String token = ApiClient.tokenBearer(getApplication());
         visibilidadCarga.setValue(View.VISIBLE);
 
-        ApiClient.getServicio().getDetalleVenta(token, ventaId).enqueue(new Callback<VentaDetalle>() {
+        ApiClient.MiServicioCasaTortas api = ApiClient.getServicio();
+        Call<VentaDetalle> call = api.getDetalleVenta(token, ventaId);
+
+        call.enqueue(new Callback<VentaDetalle>() {
             @Override
             public void onResponse(Call<VentaDetalle> call, Response<VentaDetalle> response) {
                 visibilidadCarga.postValue(View.GONE);
@@ -413,7 +416,10 @@ public class SeguimientoViewModel extends AndroidViewModel {
 
     public void confirmarRecepcion() {
         String token = ApiClient.tokenBearer(getApplication());
-        ApiClient.getServicio().confirmarRecepcion(token, ventaId).enqueue(new Callback<ResponseBody>() {
+        ApiClient.MiServicioCasaTortas api = ApiClient.getServicio();
+        Call<ResponseBody> call = api.confirmarRecepcion(token, ventaId);
+
+        call.enqueue(new Callback<ResponseBody>() {
             @Override
             public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
                 if (response.isSuccessful()) {
@@ -434,7 +440,10 @@ public class SeguimientoViewModel extends AndroidViewModel {
 
     public void cancelar() {
         String token = ApiClient.tokenBearer(getApplication());
-        ApiClient.getServicio().cancelarVenta(token, ventaId).enqueue(new Callback<ResponseBody>() {
+        ApiClient.MiServicioCasaTortas api = ApiClient.getServicio();
+        Call<ResponseBody> call = api.cancelarVenta(token, ventaId);
+
+        call.enqueue(new Callback<ResponseBody>() {
             @Override
             public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
                 if (response.isSuccessful()) {

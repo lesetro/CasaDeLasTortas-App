@@ -119,18 +119,20 @@ public class MainViewModel extends AndroidViewModel {
         FirebaseMessaging.getInstance().getToken().addOnSuccessListener(tokenFcm -> {
             String jwt = ApiClient.tokenBearer(getApplication());
             if (jwt == null || tokenFcm == null) return;
-            ApiClient.getServicio().registrarDeviceToken(jwt, new DeviceTokenRequest(tokenFcm))
-                    .enqueue(new Callback<ResponseBody>() {
-                        @Override
-                        public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
-                            Log.d("FCM", "Token registrado en el servidor: " + response.code());
-                        }
+            ApiClient.MiServicioCasaTortas api = ApiClient.getServicio();
+            Call<ResponseBody> call = api.registrarDeviceToken(jwt, new DeviceTokenRequest(tokenFcm));
 
-                        @Override
-                        public void onFailure(Call<ResponseBody> call, Throwable t) {
-                            Log.d("FCM", "No se pudo registrar el token", t);
-                        }
-                    });
+            call.enqueue(new Callback<ResponseBody>() {
+                @Override
+                public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
+                    Log.d("FCM", "Token registrado en el servidor: " + response.code());
+                }
+
+                @Override
+                public void onFailure(Call<ResponseBody> call, Throwable t) {
+                    Log.d("FCM", "No se pudo registrar el token", t);
+                }
+            });
         });
     }
 

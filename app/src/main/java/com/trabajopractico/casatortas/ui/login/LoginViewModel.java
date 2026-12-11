@@ -128,17 +128,23 @@ public class LoginViewModel extends AndroidViewModel {
         }
     }
 
-    // Cada vez que cambia lo escrito, se recalcula el texto del botón
+    // Cada vez que cambia lo escrito, se recalcula el texto del botón.
+    // Con los campos vacíos siempre se ofrece la huella (aunque todavía no esté lista).
     public void actualizarTextoBoton(String email, String password) {
-        textoBoton.setValue(usarHuella(email, password) ? R.string.ingresar_con_huella : R.string.login);
+        textoBoton.setValue(camposVacios(email, password) ? R.string.ingresar_con_huella : R.string.login);
     }
 
-    // Botón INGRESAR: con los campos vacíos y huella guardada usa la huella; si no, la contraseña
+    // Botón INGRESAR: con los campos vacíos intenta la huella; si no, la contraseña
     public void presionarIngresar(String email, String password) {
-        if (usarHuella(email, password)) {
-            prepararHuella();
-        } else {
+        if (!camposVacios(email, password)) {
             login(email.trim(), password);
+        } else if (Boolean.TRUE.equals(getHuellaActivada().getValue())) {
+            prepararHuella();
+        } else if (BiometriaHelper.disponible(getApplication())) {
+            // La huella se guarda sola en el primer ingreso con contraseña
+            mensaje.setValue("Para usar la huella, ingresá primero con tu contraseña");
+        } else {
+            mensaje.setValue("Este celular no tiene una huella configurada");
         }
     }
 
@@ -198,10 +204,9 @@ public class LoginViewModel extends AndroidViewModel {
         return registroGoogle;
     }
 
-    // ¿El botón debe ingresar con huella? Solo si hay datos guardados y no se escribió nada
-    private boolean usarHuella(String email, String password) {
-        return Boolean.TRUE.equals(getHuellaActivada().getValue())
-                && Validaciones.vacio(email) && Validaciones.vacio(password);
+    // Sin nada escrito, el botón es de huella
+    private boolean camposVacios(String email, String password) {
+        return Validaciones.vacio(email) && Validaciones.vacio(password);
     }
 
     public void login(String email, String password) {
@@ -252,8 +257,8 @@ public class LoginViewModel extends AndroidViewModel {
     // 2) Login real contra tu servidor (devuelve el JWT)
     private void loginBackend(String email, String password) {
         LoginRequest body = new LoginRequest(email, password);
-        ApiClient.MiServicioCasaTortas servicio = ApiClient.getServicio();
-        Call<ApiClient.LoginResponse> call = servicio.login(body);
+        ApiClient.MiServicioCasaTortas api = ApiClient.getServicio();
+        Call<ApiClient.LoginResponse> call = api.login(body);
 
         call.enqueue(new Callback<ApiClient.LoginResponse>() {
             @Override
@@ -312,7 +317,6 @@ public class LoginViewModel extends AndroidViewModel {
             ingresoPorHuella = false;
             BiometriaHelper.desactivar(getApplication());
             huellaActivada.postValue(false);
-            textoBoton.postValue(R.string.login);
             mensaje.postValue("Tu contraseña cambió. Ingresá con la nueva.");
         } else {
             mensaje.postValue("Email o contraseña incorrectos");
@@ -327,14 +331,12 @@ public class LoginViewModel extends AndroidViewModel {
             // Se registró una huella nueva en el celular: por seguridad se borra
             BiometriaHelper.desactivar(getApplication());
             huellaActivada.setValue(false);
-            textoBoton.setValue(R.string.login);
             mensaje.setValue("Se registró una huella nueva en el celular. Ingresá con tu contraseña.");
             return null;
         } catch (Exception e) {
             Log.e("LOGIN", "No se pudo preparar la huella", e);
             BiometriaHelper.desactivar(getApplication());
             huellaActivada.setValue(false);
-            textoBoton.setValue(R.string.login);
             mensaje.setValue("No se pudo usar la huella. Ingresá con tu contraseña.");
             return null;
         }
@@ -351,7 +353,6 @@ public class LoginViewModel extends AndroidViewModel {
             Log.e("LOGIN", "Error leyendo la huella", e);
             BiometriaHelper.desactivar(getApplication());
             huellaActivada.setValue(false);
-            textoBoton.setValue(R.string.login);
             mensaje.setValue("No se pudo usar la huella. Ingresá con tu contraseña.");
         }
     }
@@ -384,8 +385,10 @@ public class LoginViewModel extends AndroidViewModel {
     }
 
     private void loginGoogleBackend(String firebaseIdToken) {
-        ApiClient.getServicio().loginGoogle(new GoogleLoginRequest(firebaseIdToken))
-                .enqueue(new Callback<ApiClient.LoginResponse>() {
+        ApiClient.MiServicioCasaTortas api = ApiClient.getServicio();
+        Call<ApiClient.LoginResponse> call = api.loginGoogle(new GoogleLoginRequest(firebaseIdToken));
+
+        call.enqueue(new Callback<ApiClient.LoginResponse>() {
             @Override
             public void onResponse(Call<ApiClient.LoginResponse> call, Response<ApiClient.LoginResponse> response) {
                 cargando(false);

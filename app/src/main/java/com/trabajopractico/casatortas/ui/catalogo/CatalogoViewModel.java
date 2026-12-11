@@ -127,7 +127,10 @@ public class CatalogoViewModel extends AndroidViewModel {
     public void agregarAlCarrito(int tortaId) {
         String token = ApiClient.tokenBearer(getApplication());
         AgregarItemRequest body = new AgregarItemRequest(tortaId, 1);
-        ApiClient.getServicio().agregarAlCarrito(token, body).enqueue(new Callback<ResponseBody>() {
+        ApiClient.MiServicioCasaTortas api = ApiClient.getServicio();
+        Call<ResponseBody> call = api.agregarAlCarrito(token, body);
+
+        call.enqueue(new Callback<ResponseBody>() {
             @Override
             public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
                 mensajeMutable.postValue(response.isSuccessful()
@@ -235,7 +238,10 @@ public class CatalogoViewModel extends AndroidViewModel {
     // Filtra por rango de precio (el backend resuelve min/max)
     public void buscarPorPrecio(double min, double max) {
         visibilidadCarga.setValue(View.VISIBLE);
-        ApiClient.getServicio().buscarPorPrecio(min, max).enqueue(new Callback<List<Torta>>() {
+        ApiClient.MiServicioCasaTortas api = ApiClient.getServicio();
+        Call<List<Torta>> call = api.buscarPorPrecio(min, max);
+
+        call.enqueue(new Callback<List<Torta>>() {
             @Override
             public void onResponse(Call<List<Torta>> call, Response<List<Torta>> response) {
                 visibilidadCarga.postValue(View.GONE);
@@ -258,9 +264,10 @@ public class CatalogoViewModel extends AndroidViewModel {
     // Filtro combinado: por nombre (si hay término) y por rango de precio (client-side).
     public void aplicarFiltros(String termino, double min, double max) {
         visibilidadCarga.setValue(View.VISIBLE);
+        ApiClient.MiServicioCasaTortas api = ApiClient.getServicio();
         Call<List<Torta>> call = (termino != null && !termino.trim().isEmpty())
-                ? ApiClient.getServicio().buscarTortas(termino.trim())
-                : ApiClient.getServicio().getTortasDisponibles();
+                ? api.buscarTortas(termino.trim())
+                : api.getTortasDisponibles();
 
         call.enqueue(new Callback<List<Torta>>() {
             @Override

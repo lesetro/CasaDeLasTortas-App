@@ -166,7 +166,10 @@ public class RegistroViewModel extends AndroidViewModel {
     // 2) Registra los datos en el servidor (queda guardado ahí; nada en el celu)
     private void registrarEnBackend() {
         RegisterRequest body = new RegisterRequest(pNombre, pEmail, pTelefono, pDni, pPassword);
-        ApiClient.getServicio().register(body).enqueue(new Callback<ApiClient.LoginResponse>() {
+        ApiClient.MiServicioCasaTortas api = ApiClient.getServicio();
+        Call<ApiClient.LoginResponse> call = api.register(body);
+
+        call.enqueue(new Callback<ApiClient.LoginResponse>() {
             @Override
             public void onResponse(Call<ApiClient.LoginResponse> call, Response<ApiClient.LoginResponse> response) {
                 cargando(false);

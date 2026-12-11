@@ -37,18 +37,20 @@ public class MiFirebaseMessagingService extends FirebaseMessagingService {
     private void enviarTokenAlBackend(String token) {
         String jwt = ApiClient.tokenBearer(this);
         if (jwt == null) return; // sin sesión, se reenvía cuando el usuario loguee
-        ApiClient.getServicio().registrarDeviceToken(jwt, new DeviceTokenRequest(token))
-                .enqueue(new Callback<ResponseBody>() {
-                    @Override
-                    public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
-                        Log.d(TAG, "Token registrado en el backend: " + response.code());
-                    }
+        ApiClient.MiServicioCasaTortas api = ApiClient.getServicio();
+        Call<ResponseBody> call = api.registrarDeviceToken(jwt, new DeviceTokenRequest(token));
 
-                    @Override
-                    public void onFailure(Call<ResponseBody> call, Throwable t) {
-                        Log.d(TAG, "No se pudo registrar el token", t);
-                    }
-                });
+        call.enqueue(new Callback<ResponseBody>() {
+            @Override
+            public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
+                Log.d(TAG, "Token registrado en el backend: " + response.code());
+            }
+
+            @Override
+            public void onFailure(Call<ResponseBody> call, Throwable t) {
+                Log.d(TAG, "No se pudo registrar el token", t);
+            }
+        });
     }
 
     // Llega un mensaje push → mostramos la notificación.

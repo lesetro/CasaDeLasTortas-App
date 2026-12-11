@@ -81,7 +81,10 @@ public class CheckoutViewModel extends AndroidViewModel {
     // Trae el CBU/alias de la plataforma para transferir y arma los textos
     public void cargarDatosPlataforma() {
         String token = ApiClient.tokenBearer(getApplication());
-        ApiClient.getServicio().getDatosPlataforma(token).enqueue(new Callback<DatosPlataforma>() {
+        ApiClient.MiServicioCasaTortas api = ApiClient.getServicio();
+        Call<DatosPlataforma> call = api.getDatosPlataforma(token);
+
+        call.enqueue(new Callback<DatosPlataforma>() {
             @Override
             public void onResponse(Call<DatosPlataforma> call, Response<DatosPlataforma> response) {
                 if (response.isSuccessful() && response.body() != null) {

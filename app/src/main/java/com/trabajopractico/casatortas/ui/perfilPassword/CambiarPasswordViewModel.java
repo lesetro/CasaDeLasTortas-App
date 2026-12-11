@@ -49,7 +49,10 @@ public class CambiarPasswordViewModel extends AndroidViewModel {
         }
 
         String token = ApiClient.tokenBearer(getApplication());
-        ApiClient.getServicio().me(token).enqueue(new Callback<ApiClient.MeResponse>() {
+        ApiClient.MiServicioCasaTortas api = ApiClient.getServicio();
+        Call<ApiClient.MeResponse> call = api.me(token);
+
+        call.enqueue(new Callback<ApiClient.MeResponse>() {
             @Override
             public void onResponse(Call<ApiClient.MeResponse> call, Response<ApiClient.MeResponse> response) {
                 if (response.isSuccessful() && response.body() != null && response.body().getUser() != null) {
@@ -70,7 +73,10 @@ public class CambiarPasswordViewModel extends AndroidViewModel {
 
     private void enviarCambio(String token, int personaId, String actual, String nueva) {
         ChangePasswordRequest body = new ChangePasswordRequest(actual, nueva);
-        ApiClient.getServicio().cambiarPassword(token, personaId, body).enqueue(new Callback<ResponseBody>() {
+        ApiClient.MiServicioCasaTortas api = ApiClient.getServicio();
+        Call<ResponseBody> call = api.cambiarPassword(token, personaId, body);
+
+        call.enqueue(new Callback<ResponseBody>() {
             @Override
             public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
                 if (response.isSuccessful()) {

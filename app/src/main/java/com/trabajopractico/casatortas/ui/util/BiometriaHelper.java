@@ -49,10 +49,29 @@ public class BiometriaHelper {
                 == BiometricManager.BIOMETRIC_SUCCESS;
     }
 
-    // ¿Hay datos guardados para ingresar con huella?
+    // ¿Hay datos guardados para ingresar con huella? Hacen falta las dos cosas:
+    // la contraseña cifrada (preferencias) y la clave del Keystore que la descifra.
+    // Si quedaron datos sin clave (por ejemplo, tras reinstalar la app), se borran
+    // y no se ofrece la huella hasta el próximo ingreso con contraseña.
     public static boolean estaActivada(Context context) {
         SharedPreferences sp = prefs(context);
-        return sp.contains(SP_DATOS) && sp.contains(SP_EMAIL);
+        boolean hayDatos = sp.contains(SP_DATOS) && sp.contains(SP_EMAIL);
+        if (hayDatos && !existeClave()) {
+            desactivar(context);
+            return false;
+        }
+        return hayDatos;
+    }
+
+    // ¿Existe el par de claves en el Android Keystore de este celular?
+    private static boolean existeClave() {
+        try {
+            KeyStore ks = KeyStore.getInstance(KEYSTORE);
+            ks.load(null);
+            return ks.containsAlias(ALIAS);
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     public static String emailGuardado(Context context) {
